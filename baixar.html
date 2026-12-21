@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<title>Baixar o ConfirmaAí</title>
+<meta name="description" content="Baixe a versão mais nova do ConfirmaAí para Android.">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a href="./"><img src="icon.png" alt=""></a>
+  <div class="name">Confirma<span>Aí</span> <span class="ticks">✓✓</span></div>
+  <nav><a href="./">Início</a><a href="privacidade.html">Privacidade</a></nav>
+</header>
+
+<section class="card hero">
+  <h1>Baixar o ConfirmaAí <span class="ticks">✓✓</span></h1>
+  <p>Aplicativo para Android. Este botão sempre baixa a <b>versão mais nova</b>.</p>
+  <a class="btn" id="baixar" href="https://github.com/renanromao01-coder/confirmaai-site/releases/latest/download/confirmaai.apk">Baixar o aplicativo</a>
+  <p class="muted" id="versao" style="margin:12px 0 0"></p>
+</section>
+
+<section class="card doc">
+  <h2>Como instalar (ou atualizar)</h2>
+  <ol>
+    <li>Toque em <b>Baixar o aplicativo</b>. O arquivo <b>confirmaai.apk</b> vai para os Downloads do celular.</li>
+    <li>Quando terminar, toque em <b>Abrir</b> no aviso do download (ou abra o app <b>Arquivos</b> → <b>Downloads</b> → <b>confirmaai.apk</b>).</li>
+    <li>Se aparecer <b>“Instalação bloqueada”</b> ou <b>“fontes desconhecidas”</b>: toque em <b>Configurações</b>, ligue
+      <b>“Permitir desta fonte”</b> e volte.</li>
+    <li>Toque em <b>Instalar</b> (ou <b>Atualizar</b>, se você já tem o ConfirmaAí). Seus alarmes continuam no celular.</li>
+  </ol>
+  <p class="note">O ConfirmaAí ainda não está na Play Store, por isso o Android pede essa confirmação.
+  Quando sair uma versão nova, o próprio aplicativo avisa na tela inicial.</p>
+</section>
+
+<footer><p><a href="./">Voltar para o início</a> · © 2026 ConfirmaAí</p></footer>
+</div>
+<script>
+(function(){
+  /* Mostra o número da versão mais nova publicada. */
+  fetch("https://api.github.com/repos/renanromao01-coder/confirmaai-site/releases/latest",
+        {headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(rel){
+      var m=rel&&String(rel.tag_name||"").match(/^v(\d+)$/);
+      var el=document.getElementById("versao");
+      if(m){
+        var d=rel.published_at?new Date(rel.published_at).toLocaleDateString("pt-BR"):"";
+        el.textContent="Versão 1."+m[1]+(d?" · publicada em "+d:"");
+      }else{
+        el.textContent="O download fica disponível assim que a primeira versão for publicada.";
+      }
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>
