@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<title>Abrir no ConfirmaAí</title>
+<meta name="description" content="Te mandaram um alarme do ConfirmaAí. Toque para abrir no aplicativo.">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a href="./"><img src="icon.png" alt=""></a>
+  <div class="name">Confirma<span>Aí</span> <span class="ticks">✓✓</span></div>
+  <nav><a href="./">Início</a><a href="privacidade.html">Privacidade</a></nav>
+</header>
+
+<section class="card hero" id="principal">
+  <h1>Te mandaram um alarme <span class="ticks">✓✓</span></h1>
+  <p>Toque no botão para abrir no aplicativo ConfirmaAí. Ele já recebe o convite (ou a atualização) sozinho.</p>
+  <a class="btn" id="abrirApp" href="#">Abrir no ConfirmaAí</a>
+</section>
+
+<section class="card" id="semApp">
+  <h2 style="margin-top:0">O aplicativo não abriu?</h2>
+  <p class="muted" style="margin:0">Se o ConfirmaAí ainda não está instalado, peça o aplicativo para quem te mandou este link
+  (ou veja <a href="./">como conseguir</a>). Também dá para copiar o código e colar no aplicativo, em
+  <b>Compartilhados → Receber de outro aparelho</b>.</p>
+  <a class="btn alt" id="copiar" href="#">Copiar o código</a>
+  <p class="note" id="aviso" hidden></p>
+</section>
+
+<section class="card" id="invalido" hidden>
+  <h2 style="margin-top:0">Link incompleto</h2>
+  <p class="muted" style="margin:0">Este link do ConfirmaAí veio cortado. Peça para a pessoa mandar de novo.</p>
+</section>
+
+<footer><p><a href="./">Voltar para o início</a> · © 2026 ConfirmaAí</p></footer>
+</div>
+<script>
+(function(){
+  /* O link curto é abrir.html#CODIGO. O código completo do alarme fica no
+     Supabase (tabela share_links) e só é lido por quem tem esse código. */
+  var SUPABASE_URL="https://gmkuqowkgugcbgsprfhq.supabase.co";
+  var SUPABASE_KEY="sb_publishable_pB-o-lBut1k21xSzyAsZzw_99vvJOba"; /* chave pública por desenho */
+  var raw=(location.hash||"").replace(/^#/,"")||new URLSearchParams(location.search).get("c")||"";
+  var id=(raw.match(/[A-Za-z0-9]{4,20}/)||[""])[0].toUpperCase();
+  var aviso=document.getElementById("aviso");
+  function avisar(t){aviso.textContent=t;aviso.hidden=false;}
+  if(!id){
+    document.getElementById("principal").hidden=true;
+    document.getElementById("semApp").hidden=true;
+    document.getElementById("invalido").hidden=false;
+    return;
+  }
+  var app="br.confirmaai.app://abrir?c="+id;
+  var android=/Android/i.test(navigator.userAgent);
+  var aqui=location.origin+location.pathname+"?semapp=1#"+id;
+  var link=android
+    ? "intent://abrir?c="+id+"#Intent;scheme=br.confirmaai.app;package=br.confirmaai.app;S.browser_fallback_url="+encodeURIComponent(aqui)+";end"
+    : app;
+  document.getElementById("abrirApp").href=link;
+  if(new URLSearchParams(location.search).get("semapp")){
+    avisar("Parece que o ConfirmaAí não está instalado neste celular.");
+  }
+  var codigo=null;
+  function buscarCodigo(){
+    if(codigo)return Promise.resolve(codigo);
+    return fetch(SUPABASE_URL+"/rest/v1/rpc/get_share_link",{
+      method:"POST",
+      headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:id})
+    }).then(function(r){return r.ok?r.json():null;}).then(function(c){
+      if(typeof c==="string"&&c)codigo=c;
+      return codigo;
+    });
+  }
+  function copiar(texto){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(texto);
+    var ta=document.createElement("textarea");ta.value=texto;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}finally{ta.remove();}
+    return Promise.resolve();
+  }
+  /* Busca já ao abrir a página, para o botão copiar na hora do toque. */
+  buscarCodigo().catch(function(){});
+  document.getElementById("copiar").addEventListener("click",function(e){
+    e.preventDefault();
+    buscarCodigo().then(function(c){
+      if(!c){avisar("Esse link expirou ou não existe mais. Peça para mandarem de novo.");return;}
+      return copiar(c).then(function(){
+        avisar("Código copiado! Abra o ConfirmaAí, vá em Compartilhados → Receber de outro aparelho, cole e toque em Receber código.");
+      });
+    }).catch(function(){avisar("Sem internet agora. Tente de novo quando voltar.");});
+  });
+})();
+</script>
+</body>
+</html>
